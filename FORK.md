@@ -36,6 +36,9 @@ preloaded sport (`sport-<name>`, the entry alone) become activities on first ope
 sport, with the removal stamped so it syncs; the streak keeps counting those days (activities on for
 the streak unless the profile already chose).
 Files: `frontend/src/lib/fork-sports-migration.js` (and test), `frontend/src/App.jsx` (one effect).
+It also (2026-12-04) removes routines made of nothing but those old sports (sports need no routine)
+with the plan days pinned to them, unless the rotation or coach queue names them, and turns a workout
+from such a routine that lost its sport entry (no entries, only its clock) into the activity it was.
 Both can be deleted once every device has opened a build with them.
 
 ## Sports, like exercises (2026-12-04)
@@ -45,7 +48,9 @@ each with its own pictogram, the muscles it works, a short description and your 
 Library → Sports lists them (yours first); a sport's page has its picture, a body map with primary and
 secondary muscles, how lightly it counts, your sessions, total and longest, minutes per month and
 recent sessions, and Log. The log sheet picks a sport from tiles (yours first, More for the rest,
-Other for upstream's kinds); activity rows show the pictogram.
+Other for upstream's kinds); activity rows show the pictogram. Logging needs no routine: the Start
+sheet has a Sport section (your most played sports, one tap each, then any sport), and searching the
+exercise picker for a sport ("volley") offers to log it as one.
 Nothing new is stored: the named sport is the activity's `title` (upstream keeps and syncs it) and
 `sport` stays upstream's kind, so recovery, the calendar and the streak read it as before.
 Muscle credit is cautious on purpose (owner: "a lot less than focused training, but I'd still like to
@@ -56,5 +61,6 @@ Art: our own SVG pictograms (one pose-driven figure plus the sport's gear), noth
 licensed exercise media.
 Files: `frontend/src/lib/sports.ts` (catalogue, credit, stats), `frontend/src/components/SportArt.jsx`,
 `SportSheet.jsx`, `Sports.css` (and tests); hooks in `components/ActivitySheet.jsx` (picker, title,
-About link, preset, row picture), `views/Library.jsx` (one button), `lib/week-calendar.ts` (credit).
+About link, preset, row picture), `views/Library.jsx` (one button), `components/StartSheets.jsx`
+(the Sport section), `sheets.jsx` (the picker's search row), `lib/week-calendar.ts` (credit).
 Note: the new words are plain English, not in the locale packs.

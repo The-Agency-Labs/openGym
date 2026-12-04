@@ -152,3 +152,53 @@ function SportsBrowser({ close }) {
 
 /** Every sport, the ones you play first (Library → Sports). */
 export const sportsSheet = () => useUI.getState().openSheet(close => <SportsBrowser close={close} />)
+
+// The sports you play most, most first (the Start sheet's quick rows).
+export function topSports(S, n = 3) {
+  const count = new Map()
+  for (const a of activitiesOf(S)) { const sp = sportOfActivity(a); if (sp) count.set(sp.id, (count.get(sp.id) || 0) + 1) }
+  return [...count.entries()].sort((x, y) => y[1] - x[1]).slice(0, n).map(([id]) => sportById(id))
+}
+
+/**
+ * The Start sheet's way to a sport (StartSheets.jsx): no routine and no workout, an activity in two
+ * taps. Your most played sports first, each opening the log sheet already on it, then any sport.
+ */
+export function StartSports({ close }) {
+  const S = useStore(s => s.S)
+  const top = topSports(S)
+  // Built like ui.jsx Row (.lrow), with the sport's pictogram where Row has its icon.
+  const row = (key, art, title, sub, go) => <button key={key} type="button" className="lrow tap sport-lrow" onClick={() => { close(); go() }}>
+    {art}
+    <span className="lrow-m"><span className="lrow-t">{title}</span><span className="lrow-s">{sub}</span></span>
+    <Icon name="chevronRight" className="lrow-c" />
+  </button>
+  return <>
+    <h4 className="sec">Sport</h4>
+    {/* Not .menu-list: that list is the routines' (StartSheets.test.jsx reads it). */}
+    <div className="list sport-start" style={{ marginBottom: 14 }}>
+      {top.map(sp => row(sp.id, <span className="sport-tile sm"><SportArt sport={sp.id} /></span>, 'Log ' + sp.name.toLowerCase(),
+        'Time only, no routine needed', () => activitySheet({ sport: sp.id })))}
+      {row('any', <span className="lrow-i"><Icon name="figureRun" /></span>, top.length ? 'Another sport' : 'Log a sport',
+        'Volleyball, tennis, a run, a hike…', () => activitySheet())}
+    </div>
+  </>
+}
+
+/**
+ * In the exercise picker, a search that names a sport ("volley"): sports are not exercises here, so
+ * the row says so and logs it as one, rather than "No matches".
+ */
+export function SportSearchRow({ q, close }) {
+  const term = String(q || '').trim().toLowerCase()
+  if (term.length < 3) return null
+  const hits = SPORTS_LIST.filter(sp => sp.name.toLowerCase().includes(term)).slice(0, 2)
+  return hits.map(sp => <div key={sp.id} className="item sport-search-row" role="button" tabIndex={0}
+    onClick={() => { close?.(); activitySheet({ sport: sp.id }) }}
+    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close?.(); activitySheet({ sport: sp.id }) } }}>
+    <span className="sport-tile sm"><SportArt sport={sp.id} /></span>
+    <div className="grow"><div className="tt">{'Log ' + sp.name.toLowerCase() + ' as a sport'}</div>
+      <div className="ss">Sports are logged as time, outside the workout</div></div>
+    <Icon name="chevronRight" className="chev" />
+  </div>)
+}

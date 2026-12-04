@@ -15,6 +15,8 @@ import { speedUnitOf } from '../lib/speed.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { leftoversBefore } from '../lib/leftovers.js'
 import { Button, Row } from './ui.jsx'
+// Fork only: sports from the Start sheet, no routine needed (components/SportSheet.jsx).
+import { StartSports } from './SportSheet.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
 
 const ui = () => useUI.getState()
@@ -98,6 +100,7 @@ function StartPicker({ close }) {
     <div className="list menu-list" style={{ marginBottom: 14 }}>
       <Row icon="shuffle" title={t('Freestyle workout (pick as you go)')} accessory="chevron" onClick={() => { close(); startFlow([]) }} />
     </div>
+    <StartSports close={close} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
   </>
 }
