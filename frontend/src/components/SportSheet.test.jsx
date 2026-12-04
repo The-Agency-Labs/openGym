@@ -6,7 +6,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { activitiesOf } from '../lib/activities.js'
 import { activitySheet, ActivityRow } from './ActivitySheet.jsx'
-import { sportSheet } from './SportSheet.jsx'
+import { sportSheet, StartSports, SportSearchRow } from './SportSheet.jsx'
 
 let host, root
 beforeEach(() => {
@@ -50,5 +50,29 @@ describe('sport page', () => {
     expect(host.querySelector('.sport-mus').textContent).toContain('Quads')
     expect(host.querySelector('.sport-credit').textContent).toMatch(/never more than three/)
     expect(host.querySelector('.sport-stats').textContent).toContain('1h 30m')
+  })
+})
+
+describe('quick ways to log a sport', () => {
+  it('Start sheet: your most played sports first, each preset, then any sport', () => {
+    useStore.setState(s => ({ S: { ...s.S, activities: {
+      a: { d: '2026-11-20', sport: 'ball', min: 90, title: 'Volleyball', src: 'manual', _ts: 1 },
+      b: { d: '2026-11-21', sport: 'ball', min: 90, title: 'Volleyball', src: 'manual', _ts: 1 },
+      c: { d: '2026-11-22', sport: 'racket', min: 60, title: 'Badminton', src: 'manual', _ts: 1 },
+    } } }))
+    act(() => root.render(<StartSports close={() => {}} />))
+    const rows = [...host.querySelectorAll('.sport-lrow .lrow-t')].map(e => e.textContent)
+    expect(rows).toEqual(['Log volleyball', 'Log badminton', 'Another sport'])
+    click(host.querySelector('.sport-lrow'))
+    const top = useUI.getState().sheets.at(-1)
+    act(() => root.render(top.render(() => {})))
+    expect(byText('.sport-pick.on', 'Volleyball')).toBeTruthy()
+  })
+
+  it('exercise picker: a search naming a sport offers to log it', () => {
+    act(() => root.render(<SportSearchRow q="volley" close={() => {}} />))
+    expect([...host.querySelectorAll('.sport-search-row .tt')].map(e => e.textContent)).toEqual(['Log volleyball as a sport', 'Log beach volleyball as a sport'])
+    act(() => root.render(<SportSearchRow q="be" close={() => {}} />))
+    expect(host.querySelector('.sport-search-row')).toBeNull()
   })
 })

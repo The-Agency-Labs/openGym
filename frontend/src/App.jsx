@@ -169,7 +169,7 @@ function Shell() {
   useEffect(() => { syncPrefs(useStore.getState().S, useStore.getState().update) }, [S.prefs])
   // Fork only: the fork's old sport workouts become activities, on load and on any copy pulled
   // later that still has one (lib/fork-sports-migration.js).
-  useEffect(() => { if (hasForkSports(useStore.getState().S)) useStore.getState().update(s => { migrateForkSports(s) }) }, [S.workouts])
+  useEffect(() => { if (hasForkSports(useStore.getState().S)) useStore.getState().update(s => { migrateForkSports(s) }) }, [S.workouts, S.routines])
   // Android app: "Vibrate when the phone is on silent" sends the end-of-rest buzz through the
   // native side as an alarm (#375). buzzAsAlarm answers false off Android, so iOS buzzes as before.
   useEffect(() => { setAlarmBuzzer(MOBILE && S.vibrate !== false && S.vibrateOnSilent ? buzzAsAlarm : null) }, [S.vibrate, S.vibrateOnSilent])

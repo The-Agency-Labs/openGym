@@ -51,4 +51,26 @@ describe('fork sports migration', () => {
     migrateForkSports(s)
     expect(hasForkSports(s)).toBe(false)
   })
+
+  it('turns an emptied workout from a sport-only routine into its activity, and drops the routine and its pins', () => {
+    const vb = { id: 'rv', name: 'Volleyball Runs', ex: [{ id: 'sport-volleyball', sets: 1, min: 120 }] }
+    const legs = { id: 'rl', name: 'Legs', ex: [{ id: '0043', sets: 3 }] }
+    const empty = { id: 'w1', d: '2026-12-01', name: 'Volleyball Runs', routineIds: ['rv'], start, end: start + 120 * 60e3, entries: [] }
+    const s = { workouts: [empty, lift], routines: [vb, legs], dayPlan: { '2026-11-10': 'rv', '2026-11-16': 'rest', '2026-12-08': ['rv', 'rl'] }, rotation: { sequence: ['rl'] } }
+    expect(hasForkSports(s)).toBe(true)
+    expect(migrateForkSports(s)).toBe(2)
+    expect(s.workouts).toEqual([lift])
+    expect(activitiesOf(s)[0]).toMatchObject({ d: '2026-12-01', title: 'Volleyball', sport: 'ball', min: 120 })
+    expect(s.routines).toEqual([legs])
+    expect(s.dayPlan).toEqual({ '2026-11-16': 'rest', '2026-12-08': ['rl'] })
+    expect(hasForkSports(s)).toBe(false)
+  })
+
+  it('keeps a sport-only routine the rotation still uses', () => {
+    const vb = { id: 'rv', ex: [{ id: 'sport-volleyball' }] }
+    const s = { workouts: [], routines: [vb], rotation: { sequence: ['rv'] } }
+    expect(hasForkSports(s)).toBe(false)
+    expect(migrateForkSports(s)).toBe(0)
+    expect(s.routines).toEqual([vb])
+  })
 })

@@ -38,3 +38,4 @@
 .sport-pick.on{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .sport-pick .n{color:var(--label-2)}
 .sport-search{margin-bottom:10px}
+.sport-search-row .sport-tile.sm{margin-inline-end:12px}
