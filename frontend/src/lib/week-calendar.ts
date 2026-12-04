@@ -4,7 +4,8 @@
 // a screen; components/WeekCard.jsx draws it.
 import { isoOf } from './format.js'
 import { loadOfWorkouts } from './muscles.js'
-import { activitiesOf, SPORT_LOAD } from './activities.js'
+import { activitiesOf } from './activities.js'
+import { creditOf } from './sports.ts'
 import { hasCompletedWork, isWarmupRow } from './workout-model.js'
 import type { ISODate, State, Workout } from '../types/model.ts'
 
@@ -39,14 +40,8 @@ export const DAY_THRESHOLDS = [
 
 const num = (v: unknown): number => (Number(v) > 0 ? Number(v) : 0)
 
-/** What one activity asks of the muscles, the way the recovery model reads it (activityStimuli). */
-export function activityLoad(a: { sport: string; min: number }): Load {
-  const spec = (SPORT_LOAD as Record<string, { sets: number; muscles: Load }>)[a.sport] || SPORT_LOAD.other
-  const scale = spec.sets * num(a.min) / 30
-  const out: Load = {}
-  for (const [slug, w] of Object.entries(spec.muscles)) out[slug] = scale * w
-  return out
-}
+/** What one activity earns the muscles: the named sport's cautious, capped credit (lib/sports.ts). */
+export const activityLoad = (a: { sport: string; min: number; title?: string }): Load => creditOf(a)
 
 const addLoad = (into: Load, from: Load): void => { for (const [k, v] of Object.entries(from)) into[k] = (into[k] || 0) + num(v) }
 

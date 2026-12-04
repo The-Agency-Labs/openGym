@@ -9,6 +9,9 @@ import { SPORTS, SPORT_LABEL, SPORT_ICON, SPORT_PRESETS, ACTIVITY_MIN_MAX, activ
 import DateField from './DateField.jsx'
 import Icon from './Icon.jsx'
 import { Button, Stepper } from './ui.jsx'
+// Fork only: named sports with pictures and muscles (components/SportSheet.jsx, lib/sports.ts).
+import { SportChooser, SportGlyph, sportSheet } from './SportSheet.jsx'
+import { sportById, sportOfActivity } from '../lib/sports.ts'
 
 // Activities (lib/activities.js): a run, a ride, a padel match. Most arrive by themselves from
 // Apple Health or Health Connect, or from an import; this sheet logs one by hand (web, no watch)
@@ -25,12 +28,13 @@ const SOURCE_LINE = {
 const MI = 1.609344
 export const distText = (S, km) => (S?.unit === 'lb' ? t('{0} mi', fmtNum(Math.round(km / MI * 10) / 10)) : t('{0} km', fmtNum(Math.round(km * 10) / 10)))
 
-function ActivityLog({ id = null, day = null, close }) {
+function ActivityLog({ id = null, day = null, preset = null, close }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const had = id ? activitiesOf(S).find(a => a.id === id) : null
-  const [sport, setSport] = useState(had?.sport || 'run')
+  const [named, setNamed] = useState(() => sportById(preset) || sportOfActivity(had))
+  const [sport, setSport] = useState(had?.sport || named?.kind || 'run')
   const [min, setMin] = useState(had?.min || SPORT_PRESETS[1])
   const [d, setD] = useState(had?.d || day || todayISO())
   const [note, setNote] = useState(had?.note || '')
@@ -38,9 +42,9 @@ function ActivityLog({ id = null, day = null, close }) {
   const onNoteFocus = useSheetKeyboard(noteRef)
   const save = () => {
     if (!(min >= 1) || d > todayISO()) return
-    update(s => { s.activities = withActivity(s.activities, id || 'm' + uid(), { ...(had || {}), d, sport, min, note: note.trim().slice(0, NOTE_MAX), src: had?.src || 'manual' }) })
+    update(s => { s.activities = withActivity(s.activities, id || 'm' + uid(), { ...(had || {}), title: named ? named.name : sportOfActivity(had) ? '' : had?.title, d, sport, min, note: note.trim().slice(0, NOTE_MAX), src: had?.src || 'manual' }) })
     close()
-    toast(had ? t('Saved') : t('{0} logged. Your legs have opinions.', t(SPORT_LABEL[sport])))
+    toast(had ? t('Saved') : t('{0} logged. Your legs have opinions.', named ? named.name : t(SPORT_LABEL[sport])))
   }
   const remove = () => {
     update(s => { s.activities = withActivity(s.activities, id, null) })
@@ -53,11 +57,13 @@ function ActivityLog({ id = null, day = null, close }) {
       {had && SOURCE_LINE[had.src] ? t(SOURCE_LINE[had.src]) + '. ' : ''}
       {t('Sport outside the gym. It shows in your history and calendar and tires the muscles it used, but adds no sets.')}
     </div>
-    <div className="chips rec-kinds" role="radiogroup" aria-label={t('Sport')} style={{ margin: '0 0 12px', flexWrap: 'wrap' }}>
-      {SPORTS.map(k => <button key={k} type="button" role="radio" aria-checked={sport === k}
-        className={'chip nocap ichip' + (sport === k ? ' on' : '')} onClick={() => setSport(k)}>
-        <Icon name={SPORT_ICON[k]} />{t(SPORT_LABEL[k])}</button>)}
-    </div>
+    <SportChooser value={named?.id || null} onPick={sp => { setNamed(sp); if (sp) setSport(sp.kind) }}>
+      <div className="chips rec-kinds" role="radiogroup" aria-label={t('Sport')} style={{ margin: '0 0 12px', flexWrap: 'wrap' }}>
+        {SPORTS.map(k => <button key={k} type="button" role="radio" aria-checked={sport === k}
+          className={'chip nocap ichip' + (sport === k ? ' on' : '')} onClick={() => setSport(k)}>
+          <Icon name={SPORT_ICON[k]} />{t(SPORT_LABEL[k])}</button>)}
+      </div>
+    </SportChooser>
     <div className="small muted" style={{ marginBottom: 6 }}>{t('How long')}</div>
     <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
       {SPORT_PRESETS.map(m => <button key={m} type="button" className={'chip nocap' + (min === m ? ' on' : '')}
@@ -72,19 +78,20 @@ function ActivityLog({ id = null, day = null, close }) {
       placeholder={t('How was it? (optional)')} onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} />
     <div style={{ height: 16 }} />
     <Button variant="primary" icon="check" onClick={save} disabled={!(min >= 1)}>{t('Save')}</Button>
+    {named && <><div style={{ height: 8 }} /><Button variant="ghost" icon="info" onClick={() => { close(); sportSheet(named.id) }}>{'About ' + named.name.toLowerCase()}</Button></>}
     {had && <><div style={{ height: 8 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove')}</Button></>}
   </>
 }
 
 /** Log a new activity (on `day`, else today), or open the one with `id`. */
-export const activitySheet = ({ id = null, day = null } = {}) =>
-  useUI.getState().openSheet(close => <ActivityLog id={id} day={day} close={close} />)
+export const activitySheet = ({ id = null, day = null, sport = null } = {}) =>
+  useUI.getState().openSheet(close => <ActivityLog id={id} day={day} preset={sport} close={close} />)
 
 /** One activity as a list row, the way History lists a workout. */
 export function ActivityRow({ a, showDate = true }) {
   const S = useStore(s => s.S)
   return <div className="item act-row" data-activity={a.id} {...tappable(() => activitySheet({ id: a.id }))}>
-    <span className="lrow-i act-i" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={SPORT_ICON[a.sport] || 'flag'} /></span>
+    {sportOfActivity(a) ? <SportGlyph a={a} /> : <span className="lrow-i act-i" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={SPORT_ICON[a.sport] || 'flag'} /></span>}
     <div className="grow"><div className="tt">{activityName(a, t)}</div>
       <div className="ss">{[showDate ? fmtDate(a.d, true) : null, t('{0} min', a.min), a.km ? distText(S, a.km) : null, a.note].filter(Boolean).join(' · ')}</div></div>
     <Icon name="chevronRight" className="chev" />
