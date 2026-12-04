@@ -5,7 +5,7 @@ What this fork changes from upstream (DuarteSantos8/openGym), and why. One entry
 ## Build and test workflows (2026-11-11)
 
 What: `.github/workflows/build.yml` builds this fork's two images (`ghcr.io/the-agency-labs/opengym-api`,
-`opengym-web`, `:latest` and `:<sha>`) on every push to main; pull requests build without pushing.
+`opengym-web`, `:latest` and `:<sha>`) on every push to main and by hand (Run workflow); pull requests build without pushing.
 Upstream's `test.yml` runs as it is. Upstream's other workflows (Pages, mirror, CLA, release
 files, audit, its own Docker publish) are removed: they need upstream's secrets or are for
 upstream's releases. `ios.yml` stays in the tree because an upstream test reads it
