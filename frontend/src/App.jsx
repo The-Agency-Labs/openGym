@@ -52,6 +52,7 @@ import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
 import { MOBILE, nativePlatform } from './lib/mobile.js'
 import { isOn } from './lib/modules.js'
+import { hasForkSports, migrateForkSports } from './lib/fork-sports-migration.js'
 import { useTour } from './lib/tour.js'
 import { useTourOffer } from './lib/tour-offer.js'
 import { exitWorkoutEdit, startFlow, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
@@ -166,6 +167,9 @@ function Shell() {
   // Display and voice, kept in the profile so every device signed in
   // shares them (lib/device-prefs-sync.js): a profile from another device is applied here.
   useEffect(() => { syncPrefs(useStore.getState().S, useStore.getState().update) }, [S.prefs])
+  // Fork only: the fork's old sport workouts become activities, on load and on any copy pulled
+  // later that still has one (lib/fork-sports-migration.js).
+  useEffect(() => { if (hasForkSports(useStore.getState().S)) useStore.getState().update(s => { migrateForkSports(s) }) }, [S.workouts])
   // Android app: "Vibrate when the phone is on silent" sends the end-of-rest buzz through the
   // native side as an alarm (#375). buzzAsAlarm answers false off Android, so iOS buzzes as before.
   useEffect(() => { setAlarmBuzzer(MOBILE && S.vibrate !== false && S.vibrateOnSilent ? buzzAsAlarm : null) }, [S.vibrate, S.vibrateOnSilent])
