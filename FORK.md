@@ -2,55 +2,38 @@
 
 What this fork changes from upstream (DuarteSantos8/openGym), and why. One entry per change.
 
-## Sports type for your own exercises (2026-11-11)
+## Build and test workflows (2026-11-11)
 
-What: a Sports value in the exercise Type filter (Library and picker). Sports is also a chip in the top
-row of the custom exercise form, beside Cardio, Back and the rest (2026-11-12): picked, it hides the
-equipment and muscle rows and the exercise logs time only. The mark is the exercise's own `cat`, so it
-syncs like any edit of a custom exercise, and an exercise already marked Sports opens with the chip on.
-The Library's old "Mark your exercises as Sports" row is gone.
-Why: sports are tracked as time only, a consistency metric, and need their own filter.
-Files: `frontend/src/lib/exercises.js` (SPORTS, CATEGORIES), `frontend/src/sheets.jsx` (the chip, in
-`CustomExForm`), `frontend/src/views/Library.jsx` (the old row and its import removed),
-`frontend/src/sheets.sports-chip.test.jsx`. `frontend/src/components/SportsSheet.jsx` and its test are no
-longer used by the app; the change tool cannot delete files, so `git rm` them by hand.
-Note: the new words are plain English, not in the locale packs (too large for a pull request).
+What: `.github/workflows/build.yml` builds this fork's two images (`ghcr.io/the-agency-labs/opengym-api`,
+`opengym-web`, `:latest` and `:<sha>`) on every push to main; pull requests build without pushing.
+Upstream's `test.yml` runs as it is. Upstream's other workflows (Pages, mirror, CLA, release
+files, audit, its own Docker publish) are removed: they need upstream's secrets or are for
+upstream's releases. `ios.yml` stays in the tree because an upstream test reads it
+(`rest-alert.native.test.js`), but it is switched off in the repository's Actions settings
+(`gh workflow disable ios.yml`), so it never runs here.
+Files: `.github/workflows/build.yml`.
 
-## Week card on Home (2026-11-11)
+## Week card on Home (2026-11-11, redrawn 2026-12-03)
 
-What: a card on Home listing every workout of the week the strip shows (the arrows move both): one line
-each with its time, sets and volume, a dash for a day off, and the week's totals. A sport (an exercise
-marked Sports) shows its time only. A week with no workout shows no card.
-Why: see the whole week, sports and lifts together, as a consistency check.
-Files: `frontend/src/lib/week-card.js`, `frontend/src/components/WeekCard.jsx` (and their tests),
-`frontend/src/views/Home.jsx` (one import, one line).
-Note: the new words are plain English, not in the locale packs (too large for a pull request).
+What: under the plan, the week the strip shows (its arrows move both), left to right like a calendar.
+Each day has a small front and back body map of the muscles it worked, from its workouts and its
+activities, on one scale for the whole week (effective sets per muscle: a light day reads lighter),
+and how long it took. A day off is a faint figure. Tapping a day opens its workout, or the day sheet
+when it holds more than one thing or nothing. The header gives the week's sessions, time and sets.
+A profile that never logged anything has no card. Sits outside Home's arranged cards, so upstream's
+layout list (`lib/page-layout.js`) and its tests stay untouched.
+Why: see the whole week at a glance, lifts and sports together, as a consistency check.
+Files: `frontend/src/lib/week-calendar.ts` (pure, tested), `frontend/src/components/WeekCard.jsx`,
+`WeekCard.css` (and tests), `frontend/src/views/Home.jsx` (one import, one line).
 
-## Everything done today, on Home (2026-11-11)
+## Sports moved to upstream's activities (2026-12-03)
 
-What: under the Today row, one line for every workout logged today (not only the last one), each with
-the time it started and how long it took, and the sports inside it with their own time. Nothing shows
-on a day with no workout. "Choose a different workout" stays.
-Why: the Today row named only the last workout, so a second one logged the same day looked missing.
-Files: `frontend/src/components/TodayDone.jsx`, `frontend/src/views/Home.today-done.test.jsx`,
-`frontend/src/views/Home.jsx` (one import, one line). Numbers come from `lib/week-card.js`.
-Note: the new words are plain English, not in the locale packs (too large for a pull request).
-
-## Preloaded sports (2026-11-12)
-
-What: thirteen sports come with the app (pickleball, spikeball, swimming, basketball, volleyball, tennis,
-badminton, soccer, hockey, golf, hiking, climbing, cycling). Each is a Sports exercise, listed after the
-catalogue and found by the Sports filter. They log minutes only: no speed or distance, in the list, the
-focus view, the routine line and the history. They count on the week and Today cards.
-Built in, not saved to your data: never synced, not copied into your exercises, cannot be renamed or
-deleted. An exercise of yours with the same name hides the built-in one ("Volleyball Runs" is a
-different name, so it stays). The catalogue's own Swimming steps aside in lists so there is one;
-a workout that logged it still reads.
-Why: nobody should have to add the common sports by hand.
-Files: `frontend/src/lib/preloaded-sports.js` (the names, the one home), `frontend/src/lib/exercises.js`,
-`frontend/src/lib/history.js`, `frontend/src/lib/week-card.js`, `frontend/src/views/Workout.jsx`,
-`frontend/src/views/FocusView.jsx` (each a few lines), and tests: `preloaded-sports.test.js`,
-`Workout.sport.test.jsx`, `SportsSheet.test.jsx` (the Sports filter is now always offered).
-The exercise sheet of a preloaded sport has no "Suggest a fix" link (`sheets.jsx`: it is this fork's own,
-not the catalogue's).
-Note: the new words are plain English, not in the locale packs.
+What: this fork used to have its own Sports exercise type, thirteen preloaded sports and a Today card
+listing every workout. Upstream now has both: activities (`lib/activities.js`: time-only sport, by hand
+on the day sheet or from Health, in the calendar, recovery and optionally the streak) and its own row
+for every workout done today (#1538). The fork's versions are gone. Workouts logged with an old
+preloaded sport (`sport-<name>`, the entry alone) become activities on first open, named after the
+sport, with the removal stamped so it syncs; the streak keeps counting those days (activities on for
+the streak unless the profile already chose).
+Files: `frontend/src/lib/fork-sports-migration.js` (and test), `frontend/src/App.jsx` (one effect).
+Both can be deleted once every device has opened a build with them.

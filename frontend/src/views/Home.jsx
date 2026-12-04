@@ -38,6 +38,7 @@ import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { isOn } from '../lib/modules.js'
+import WeekCard from '../components/WeekCard.jsx'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
@@ -264,6 +265,10 @@ export default function Home() {
     {/* A new profile picks how forgiving its streak is, once, right under the plan it starts with
         (components/StreakRule.jsx). */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && <StreakRuleWelcome />}
+
+    {/* Fork only: the strip's week as a calendar, a body map per day (components/WeekCard.jsx).
+        Outside the arranged cards so upstream's layout list stays as it is. */}
+    <WeekCard S={S} start={isoOf(wkStart)} label={wkLabel} />
 
     {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
         party banner are buttons of their own beside it, not inside a card that is a button. */}
