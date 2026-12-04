@@ -24,6 +24,7 @@ import { isFav, sortFavouritesFirst, sortYoursFirst, usageOf } from '../lib/favo
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { libraryOn } from '../lib/shared-api.js'
 import { isOn } from '../lib/modules.js'
+import { sportsSheet } from '../components/SportSheet.jsx'
 
 export default function Library() {
   const nav = useNavigate()
@@ -105,6 +106,8 @@ export default function Library() {
         <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
         {/* Bodyweight skill chains, easiest to hardest (components/Ladders.jsx). */}
         <Button size="sm" variant="tinted" icon="stairs" onClick={laddersSheet} data-ladders>{t('Ladders')}</Button>
+        {/* Fork only: every sport, with what it works and your history (components/SportSheet.jsx). */}
+        <Button size="sm" variant="tinted" icon="figureRun" onClick={sportsSheet}>Sports</Button>
       </div>
       <div className="sub lib-count">{ownCount
         ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)

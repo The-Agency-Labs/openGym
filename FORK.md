@@ -37,3 +37,24 @@ sport, with the removal stamped so it syncs; the streak keeps counting those day
 the streak unless the profile already chose).
 Files: `frontend/src/lib/fork-sports-migration.js` (and test), `frontend/src/App.jsx` (one effect).
 Both can be deleted once every device has opened a build with them.
+
+## Sports, like exercises (2026-12-04)
+
+What: 32 named sports (volleyball, pickleball, spikeball, climbing…) on top of upstream's activities,
+each with its own pictogram, the muscles it works, a short description and your history of it.
+Library → Sports lists them (yours first); a sport's page has its picture, a body map with primary and
+secondary muscles, how lightly it counts, your sessions, total and longest, minutes per month and
+recent sessions, and Log. The log sheet picks a sport from tiles (yours first, More for the rest,
+Other for upstream's kinds); activity rows show the pictogram.
+Nothing new is stored: the named sport is the activity's `title` (upstream keeps and syncs it) and
+`sport` stays upstream's kind, so recovery, the calendar and the streak read it as before.
+Muscle credit is cautious on purpose (owner: "a lot less than focused training, but I'd still like to
+credit it"): an hour earns a sport's main muscles 0.6 to 2.6 effective sets, at most 60% of upstream's
+recovery estimate for the kind, and never more than 3 per muscle in one session. The week card shades
+by it. Upstream's recovery model is unchanged.
+Art: our own SVG pictograms (one pose-driven figure plus the sport's gear), nothing from the
+licensed exercise media.
+Files: `frontend/src/lib/sports.ts` (catalogue, credit, stats), `frontend/src/components/SportArt.jsx`,
+`SportSheet.jsx`, `Sports.css` (and tests); hooks in `components/ActivitySheet.jsx` (picker, title,
+About link, preset, row picture), `views/Library.jsx` (one button), `lib/week-calendar.ts` (credit).
+Note: the new words are plain English, not in the locale packs.
