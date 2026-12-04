@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # By hand (Actions → build → Run workflow): rebuild :latest without a new commit.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
