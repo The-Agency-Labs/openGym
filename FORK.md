@@ -32,14 +32,13 @@ What: this fork used to have its own Sports exercise type, thirteen preloaded sp
 listing every workout. Upstream now has both: activities (`lib/activities.js`: time-only sport, by hand
 on the day sheet or from Health, in the calendar, recovery and optionally the streak) and its own row
 for every workout done today (#1538). The fork's versions are gone. Workouts logged with an old
-preloaded sport (`sport-<name>`, the entry alone) become activities on first open, named after the
+preloaded sport (`sport-<name>`, the entry alone) became activities on first open, named after the
 sport, with the removal stamped so it syncs; the streak keeps counting those days (activities on for
-the streak unless the profile already chose).
-Files: `frontend/src/lib/fork-sports-migration.js` (and test), `frontend/src/App.jsx` (one effect).
-It also (2026-12-04) removes routines made of nothing but those old sports (sports need no routine)
-with the plan days pinned to them, unless the rotation or coach queue names them, and turns a workout
-from such a routine that lost its sport entry (no entries, only its clock) into the activity it was.
-Both can be deleted once every device has opened a build with them.
+the streak unless the profile already chose). It also (2026-12-04) removed routines made of
+nothing but those old sports, with the plan days pinned to them.
+Removed 2026-12-12: every device had opened a build with it (owner), so the one-time migration
+(`frontend/src/lib/fork-sports-migration.js`, its test and its effect in `App.jsx`) is gone.
+Files: none left.
 
 ## Sports, like exercises (2026-12-04)
 
