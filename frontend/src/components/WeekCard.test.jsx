@@ -20,25 +20,35 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 const render = S => act(() => root.render(<WeekCard S={S} start="2026-11-30" label="This week" />))
-const days = () => [...host.querySelectorAll('.wk-cal-day')]
+const buttons = () => [...host.querySelectorAll('.wk-days button')]
+const cells = lane => [...host.querySelectorAll(`.wk-lane.${lane} .wk-n`)].map(x => x.textContent)
+const walk = { id: '3666', target: { mode: 'cardio' }, sets: [{ min: 20, speed: 6, done: true }] }
 
 describe('WeekCard', () => {
-  it('draws seven days left to right, each with a body map', () => {
-    render({ workouts: [w] })
-    expect(days()).toHaveLength(7)
-    expect(days().map(d => d.querySelector('.num').textContent)).toEqual(['30', '1', '2', '3', '4', '5', '6'])
-    expect(host.querySelectorAll('.wk-cal-map .bodymap')).toHaveLength(7)
-    expect(days()[0].classList.contains('rest')).toBe(false)
-    expect(days()[1].classList.contains('rest')).toBe(true)
-    expect(days()[0].querySelector('.wk-cal-dur').textContent).toBe('1:00')
-    expect(host.textContent).toContain('1 session')
+  it('draws strength, cardio and mobility over the same seven days', () => {
+    render({ workouts: [{ ...w, entries: [...w.entries, walk] }], recoverySessions: { r: { d: '2026-12-01', kind: 'stretch', min: 10, _ts: 1 } } })
+    expect([...host.querySelectorAll('.wk-date .num')].map(x => x.textContent)).toEqual(['30', '1', '2', '3', '4', '5', '6'])
+    expect(host.querySelectorAll('.wk-lane.strength .bodymap')).toHaveLength(7)
+    expect(cells('strength')).toEqual(['1', '', '', '', '', '', ''])
+    expect(cells('cardio')).toEqual(['20m', '', '', '', '', '', ''])
+    expect(cells('mobility')).toEqual(['', '10m', '', '', '', '', ''])
+    const heads = [...host.querySelectorAll('.wk-lane-h')].map(x => x.textContent.replace(/\u00a0/g, ' '))
+    expect(heads).toEqual(['Strength1 set', 'Cardio20 min · Walk 2 km', 'Mobility10 min'])
+    expect(host.textContent).toContain('2 sessions')
+  })
+
+  it('names each day with everything on it', () => {
+    render({ workouts: [{ ...w, entries: [...w.entries, walk] }] })
+    expect(buttons()).toHaveLength(7)
+    expect(buttons()[0].getAttribute('aria-label')).toMatch(/^Monday, 30, Strength: 1 set, .*Chest.*, Cardio: 20 min, Walk 2 km$/)
+    expect(buttons()[1].getAttribute('aria-label')).toBe('Tuesday, 1, Rest')
   })
 
   it('opens the one workout of a day, or the day sheet', () => {
     render({ workouts: [w] })
-    act(() => days()[0].click())
+    act(() => buttons()[0].click())
     expect(workoutDetailSheet).toHaveBeenCalledWith(w)
-    act(() => days()[1].click())
+    act(() => buttons()[1].click())
     expect(dayOverrideSheet).toHaveBeenCalledWith('2026-12-01')
   })
 

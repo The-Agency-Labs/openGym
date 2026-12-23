@@ -1,18 +1,28 @@
-/* Fork only (FORK.md, "Week card on Home"): the week as seven columns, each a small body map. */
-.wk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px}
-.wk-cal-day{
-  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
-  padding:6px 0 5px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;
-}
-.wk-cal-day:active{background:var(--press-fill)}
-.wk-cal-day .lbl{font-size:var(--fs-caption);color:var(--label-2);font-weight:500}
-.wk-cal-day .num{font-size:var(--fs-footnote);line-height:22px;width:22px;height:22px;border-radius:50%}
-.wk-cal-day.today .num{background:var(--acc);color:var(--on-acc);font-weight:600}
+/* Fork only (FORK.md, "Week card on Home"): the week as three lanes over the same seven days. */
+.wk-cal{position:relative;margin-top:10px}
+.wk-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.wk-date,.wk-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.wk-date .lbl{font-size:var(--fs-caption);color:var(--label-2);font-weight:500}
+.wk-date .num{font-size:var(--fs-footnote);line-height:1.7em;min-width:1.7em;text-align:center;border-radius:50%}
+.wk-date.today .num{background:var(--acc);color:var(--on-acc);font-weight:600}
+.wk-lane{--lane:var(--acc);margin-top:10px;padding-top:10px;border-top:var(--hair) solid var(--sep)}
+.wk-lane.cardio{--lane:var(--blue)}
+.wk-lane.mobility{--lane:var(--teal)}
+.wk-lane-h{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-bottom:8px;font-size:var(--fs-footnote)}
+.wk-lane-h svg{width:1.3em;height:1.3em;color:var(--lane)}
+.wk-lane-h b{font-weight:600}
+.wk-lane-h span{flex-basis:100%;color:var(--label-2);font-variant-numeric:tabular-nums}
 /* The two figures share the column, so they grow and shrink with the phone. */
-.wk-cal-map{display:flex;justify-content:center;width:100%;padding:2px 2px 0}
-.wk-cal-map .bodymap.bm-mini{gap:1px;width:100%;max-width:52px}
-.wk-cal-map .bodymap.bm-mini .bm-v{flex:1 1 0;width:0;height:auto;max-height:none}
-.wk-cal-map .bodymap.bm-mini .bm-ph{width:100%;height:44px}
-.wk-cal-day.rest .wk-cal-map{opacity:.35}
-.wk-cal-day.future .wk-cal-map{opacity:.18}
-.wk-cal-dur{font-size:var(--fs-caption);color:var(--label-2);min-height:1.3em;font-variant-numeric:tabular-nums}
+.wk-cell .bodymap.bm-mini{gap:1px;width:100%;max-width:52px}
+.wk-cell .bodymap.bm-mini .bm-v{flex:1 1 0;width:0;height:auto;max-height:none}
+.wk-cell .bodymap.bm-mini .bm-ph{width:100%;height:44px}
+.wk-cell.rest .bodymap{opacity:.35}
+.wk-cell.future{opacity:.5}
+.wk-bar{display:flex;align-items:flex-end;width:60%;max-width:28px;height:32px}
+.wk-bar i{width:100%;height:3px;border-radius:4px;background:var(--lane)}
+.wk-cell.rest .wk-bar i{background:var(--surface-2)}
+.wk-n{font-size:var(--fs-caption);line-height:1.3;min-height:1.3em;font-variant-numeric:tabular-nums}
+/* One button a day, over its three cells. */
+.wk-days{position:absolute;inset:0}
+.wk-days button{padding:0;border:0;border-radius:12px;background:transparent}
+.wk-days button:active{background:var(--press-fill)}
