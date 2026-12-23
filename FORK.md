@@ -25,9 +25,10 @@ tests stay untouched.
 The lanes use upstream's own kinds (`laneOf`, `laneOfSport` in `lib/week-calendar.ts`):
 - An exercise is what `exerciseType` (`lib/health-connect.js`) says from the catalogue: yoga,
   stretching and mobility are Mobility; cardio and plyometrics are Cardio; the rest is Strength. An
-  exercise of your own has no category, so one named stretch, mobility or yoga is Mobility.
-- An activity is Mobility for yoga, Strength for climbing (its minutes and muscle credit, never
-  sets), and Cardio for every other sport.
+  exercise of your own has no category, so it is Mobility when its name, its workout's name, or its
+  routine's name or folder says stretch, mobility or yoga. In a workout of several routines, only
+  the routine the exercise came from counts.
+- Every sport is Cardio, climbing included (owner); yoga is Mobility. Sports shade no muscles here.
 - A recovery session of upstream's kind Mobility is Mobility. A sauna or an easy walk is in no lane.
 A workout with several kinds is split by its exercises, so nothing counts twice. Its clock is a
 lane's time only when the whole workout is that lane; otherwise only time measured in the sets
@@ -64,13 +65,12 @@ Nothing new is stored: the named sport is the activity's `title` (upstream keeps
 `sport` stays upstream's kind, so recovery, the calendar and the streak read it as before.
 Muscle credit is cautious on purpose (owner: "a lot less than focused training, but I'd still like to
 credit it"): an hour earns a sport's main muscles 0.6 to 2.6 effective sets, at most 60% of upstream's
-recovery estimate for the kind, and never more than 3 per muscle in one session. The week card shades
-by it for climbing only; other sports are minutes in its Cardio lane. Upstream's recovery model is
-unchanged.
+recovery estimate for the kind, and never more than 3 per muscle in one session. The week card
+counts sports as minutes in its Cardio lane. Upstream's recovery model is unchanged.
 Art: our own SVG pictograms (one pose-driven figure plus the sport's gear), nothing from the
 licensed exercise media.
 Files: `frontend/src/lib/sports.ts` (catalogue, credit, stats), `frontend/src/components/SportArt.jsx`,
 `SportSheet.jsx`, `Sports.css` (and tests); hooks in `components/ActivitySheet.jsx` (picker, title,
 About link, preset, row picture), `views/Library.jsx` (one button), `components/StartSheets.jsx`
-(the Sport section), `sheets.jsx` (the picker's search row), `lib/week-calendar.ts` (credit).
+(the Sport section), `sheets.jsx` (the picker's search row).
 Note: the new words are plain English, not in the locale packs.

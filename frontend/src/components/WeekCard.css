@@ -10,8 +10,8 @@
 .wk-lane.mobility{--lane:var(--teal)}
 .wk-lane-h{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-bottom:8px;font-size:var(--fs-footnote)}
 .wk-lane-h svg{width:1.3em;height:1.3em;color:var(--lane)}
-.wk-lane-h b{font-weight:600;margin-inline-end:auto}
-.wk-lane-h span{color:var(--label-2);font-variant-numeric:tabular-nums}
+.wk-lane-h b{font-weight:600}
+.wk-lane-h span{flex-basis:100%;color:var(--label-2);font-variant-numeric:tabular-nums}
 /* The two figures share the column, so they grow and shrink with the phone. */
 .wk-cell .bodymap.bm-mini{gap:1px;width:100%;max-width:52px}
 .wk-cell .bodymap.bm-mini .bm-v{flex:1 1 0;width:0;height:auto;max-height:none}

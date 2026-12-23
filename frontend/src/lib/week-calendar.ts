@@ -6,7 +6,6 @@ import { isoOf } from './format.js'
 import { loadOfWorkouts } from './muscles.js'
 import { activitiesOf } from './activities.js'
 import { recoverySessionsOf } from './recovery-sessions.js'
-import { creditOf } from './sports.ts'
 import { exerciseType } from './health-connect.js'
 import { entryCardio, kindOfEntry, kindOfSport, unitsOf } from './cardio-goals.js'
 import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
@@ -26,7 +25,7 @@ export interface Work {
   load: Load
   /** Working sets; in cardio and mobility only the ones nobody timed. */
   sets: number
-  /** Measured time in whole minutes. In strength only climbing has any: lifting is counted in sets. */
+  /** Measured time in whole minutes. Strength has none: lifting is counted in sets. */
   min: number
   /** Kilometres per kind (cardio-goals.js KIND_LABEL): a run and a ride never add up to one distance. */
   km: Record<string, number>
@@ -61,18 +60,27 @@ const add = (into: Load, from: Load): void => { for (const [k, v] of Object.entr
 const blank = (): Work => ({ load: {}, sets: 0, min: 0, km: {} })
 const lanes = (): Record<Lane, Work> => ({ strength: blank(), cardio: blank(), mobility: blank() })
 
-/** Which lane an exercise is: upstream's own answer (health-connect.js exerciseType, by the
- *  catalogue's category). An exercise of your own has no category, so there its name may say it. */
-export function laneOf(e: Entry, S?: State): Lane {
+const SAYS_MOBILITY = /stretch|mobility|yoga/i
+
+/** Which lane an exercise of a workout is: upstream's own answer (health-connect.js exerciseType, by
+ *  the catalogue's category). One of your own has no category, so there its name may say it, or the
+ *  name of the workout, or its routine's name or folder. In a workout of several routines only the
+ *  one the exercise came from (`rid`) speaks for it. */
+export function laneOf(e: Entry, w: Workout, S: State): Lane {
   const type = exerciseType(e)
   if (type === 'yoga' || type === 'flexibility') return 'mobility'
   if (type !== 'strength_training') return 'cardio'
-  const own = (Array.isArray(S?.customEx) ? S.customEx as { id: string; n?: string; cat?: string }[] : []).find(c => c?.id === e.id)
-  return own && !own.cat && /stretch|mobility|yoga/i.test(String(own.n || '')) ? 'mobility' : 'strength'
+  const own = (Array.isArray(S.customEx) ? S.customEx as { id: string; n?: string; cat?: string }[] : []).find(c => c?.id === e.id)
+  if (!own || own.cat) return 'strength'
+  const ids = w.routineIds ?? [w.routineId]
+  const several = ids.length > 1
+  const from = (S.routines || []).filter(r => r && (several ? r.id === e.rid : ids.includes(r.id)))
+  const names = [own.n, several ? '' : w.name, ...from.flatMap(r => [r.name, r.folder])]
+  return names.some(n => SAYS_MOBILITY.test(n || '')) ? 'mobility' : 'strength'
 }
 
-/** Which lane an activity is, by upstream's kind (lib/activities.js). Every other sport is cardio. */
-export const laneOfSport = (sport: string): Lane => (sport === 'yoga' ? 'mobility' : sport === 'climb' ? 'strength' : 'cardio')
+/** Which lane an activity is, by upstream's kind (lib/activities.js): every sport is cardio. */
+export const laneOfSport = (sport: string): 'cardio' | 'mobility' => (sport === 'yoga' ? 'mobility' : 'cardio')
 
 const workRows = (e: Entry) => (Array.isArray(e?.sets) ? e.sets : []).filter(s => s && !isWarmupRow(s) && hasCompletedWork(s))
 // Seconds somebody measured in one set, both sides of a per-side one.
@@ -84,7 +92,7 @@ const secOf = (s: ReturnType<typeof workRows>[number]): number =>
 function addWorkout(day: Record<Lane, Work>, w: Workout, S: State): void {
   const entries = (Array.isArray(w.entries) ? w.entries : []).filter(e => workRows(e).length)
   const by: Record<Lane, Entry[]> = { strength: [], cardio: [], mobility: [] }
-  entries.forEach(e => by[laneOf(e, S)].push(e))
+  entries.forEach(e => by[laneOf(e, w, S)].push(e))
   day.strength.sets += by.strength.reduce((n, e) => n + workRows(e).length, 0)
   add(day.strength.load, loadOfWorkouts([{ ...w, entries: by.strength }]) as Load)
   for (const lane of ['cardio', 'mobility'] as const) {
@@ -135,7 +143,6 @@ export function weekCalendar(S: State, startISO: ISODate): Week {
     for (const a of on(activities)) {
       const lane = laneOfSport(a.sport)
       day.lanes[lane].min += minutes(num(a.min) * 60)
-      if (lane === 'strength') add(day.lanes.strength.load, creditOf(a))
       if (lane === 'cardio') addKm(day.lanes.cardio, kindOfSport(a.sport), a.km)
     }
     for (const r of on(mobility)) day.lanes.mobility.min += r.min

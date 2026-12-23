@@ -15,10 +15,9 @@ const LANE = { strength: ['Strength', 'dumbbell'], cardio: ['Cardio', 'figureRun
 
 // What a lane holds, of a day or of the week, in the unit it is measured in.
 function amounts(lane, { load, sets, min, km }, unit) {
-  const time = min ? fmtDur(min * 60e3) : null
   const count = sets ? tn('{0} set', '{0} sets', sets) : null
-  if (lane === 'strength') return [count, time && `${t('Climbing')} ${time}`, ...rankOf(load).worked.slice(0, 3).map(m => t(MUSCLE_NAME[m]))].filter(Boolean)
-  return [time, ...Object.entries(km).map(([kind, v]) => `${t(KIND_LABEL[kind])} ${fmtDist(v, unit)}`), count].filter(Boolean)
+  if (lane === 'strength') return [count, ...rankOf(load).worked.slice(0, 3).map(m => t(MUSCLE_NAME[m]))].filter(Boolean)
+  return [min && fmtDur(min * 60e3), ...Object.entries(km).map(([kind, v]) => `${t(KIND_LABEL[kind])} ${fmtDist(v, unit)}`), count].filter(Boolean)
 }
 
 // Fork only (FORK.md, "Week card on Home"). The week the strip above shows, in three lanes over the
@@ -26,7 +25,7 @@ function amounts(lane, { load, sets, min, km }, unit) {
 // day is one button over all three; it opens the workout it holds, or the day's sheet when there is
 // more than one thing on it (or nothing). The arrows on the strip move this too.
 export default function WeekCard({ S, start, label }) {
-  const week = useMemo(() => weekCalendar(S, start), [S.workouts, S.activities, S.recoverySessions, S.customEx, start]) // eslint-disable-line react-hooks/exhaustive-deps
+  const week = useMemo(() => weekCalendar(S, start), [S.workouts, S.activities, S.recoverySessions, S.customEx, S.routines, start]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!S.workouts?.length && !week.sessions) return null
   const { days, lanes, sessions, ms } = week
   const today = todayISO(), unit = distUnitOf(S)
@@ -59,7 +58,7 @@ export default function WeekCard({ S, start, label }) {
                 {lane === 'strength'
                   ? <BodyMap className="bm-mini" load={load} thresholds={DAY_THRESHOLDS} body={S.body} />
                   : <span className="wk-bar"><i style={any ? { height: `${Math.max(12, min / (most || 1) * 100)}%` } : undefined} /></span>}
-                <span className="wk-n">{lane === 'strength' ? sets || shortDur(min) : shortDur(min) || (sets ? `${sets}×` : '')}</span>
+                <span className="wk-n">{lane === 'strength' ? sets || '' : shortDur(min) || (sets ? `${sets}×` : '')}</span>
               </span>
             })}
           </div>

@@ -54,9 +54,8 @@ describe('week calendar', () => {
       recoverySessions: { r: { d: START, kind: 'stretch', min: 10, _ts: 1 }, s: { d: START, kind: 'sauna', min: 15, _ts: 1 } },
     }, START)
     expect(days[0].sessions).toBe(4)
-    expect(lanes.cardio).toMatchObject({ min: 62, km: { run: 5.2, ride: 12 } })
-    expect(lanes.strength).toMatchObject({ sets: 0, min: 75 })
-    expect(lanes.strength.load.forearm).toBeGreaterThan(0)
+    expect(lanes.cardio).toMatchObject({ load: {}, min: 137, km: { run: 5.2, ride: 12 } })
+    expect(lanes.strength).toEqual({ load: {}, sets: 0, min: 0, km: {} })
     expect(lanes.mobility.min).toBe(10)
   })
 
@@ -69,11 +68,41 @@ describe('week calendar', () => {
   })
 
   it('sorts exercises and sports by upstream’s kinds', () => {
-    expect([bench, walk, stretch(30)].map(e => laneOf(e))).toEqual(LANES)
-    expect(['climb', 'run', 'ball', 'other', 'yoga'].map(laneOfSport)).toEqual(['strength', 'cardio', 'cardio', 'cardio', 'mobility'])
+    expect([bench, walk, stretch(30)].map(e => laneOf(e, {}, {}))).toEqual(LANES)
+    expect(['climb', 'run', 'ball', 'other', 'yoga'].map(laneOfSport)).toEqual(['cardio', 'cardio', 'cardio', 'cardio', 'mobility'])
     const S = { customEx: [{ id: 'c1', n: 'Couch stretch' }, { id: 'c2', n: 'My press' }] }
-    expect(laneOf({ id: 'c1', sets: [] }, S)).toBe('mobility')
-    expect(laneOf({ id: 'c2', sets: [] }, S)).toBe('strength')
+    expect(laneOf({ id: 'c1', sets: [] }, {}, S)).toBe('mobility')
+    expect(laneOf({ id: 'c2', sets: [] }, {}, S)).toBe('strength')
+  })
+
+  describe('exercises of your own in a stretch routine', () => {
+    const customEx = [{ id: 'c1', n: 'Pigeon' }, { id: 'c2', n: 'Foam roller, upper back' }, { id: 'c3', n: 'Sled drag' }]
+    const own = (id, rid) => ({ id, rid, sets: [{ sec: 60, done: true }] })
+    const plank = { id: '0463', sets: [{ sec: 60, done: true }] }
+    const S = (w, ...routines) => ({ customEx, routines, workouts: [{ ...workout(START, 14, ...w.entries), ...w }] })
+
+    it('are mobility by the workout’s name, or its routine’s name or folder', () => {
+      const w = { routineIds: ['r1'], name: 'Morning', entries: [own('c1', 'r1'), own('c2', 'r1')] }
+      const mobility = (...args) => lanesOf(S(...args)).mobility.min
+      expect(mobility({ ...w, name: 'Morning stretch' })).toBe(14)
+      expect(mobility(w, { id: 'r1', name: 'Yoga flow', ex: [] })).toBe(14)
+      expect(mobility(w, { id: 'r1', name: 'Morning', folder: 'Mobility', ex: [] })).toBe(14)
+      expect(mobility({ ...w, routineIds: undefined, routineId: 'r1' }, { id: 'r1', name: 'Stretches', ex: [] })).toBe(14)
+      expect(mobility(w, { id: 'r1', name: 'Morning', folder: null, ex: [] })).toBe(0)
+    })
+
+    it('leave a catalogue exercise in its own lane', () => {
+      const day = lanesOf(S({ name: 'Mobility', entries: [own('c1'), plank] }))
+      expect(day.strength.sets).toBe(1)
+      expect(day.mobility).toMatchObject({ min: 1, sets: 0 })
+    })
+
+    it('go by their own routine when a workout joins several', () => {
+      const day = lanesOf(S({ routineIds: ['r1', 'r2'], name: 'Legs + Morning stretch', entries: [bench, own('c3', 'r1'), own('c1', 'r2'), own('c2', 'r2')] },
+        { id: 'r1', name: 'Legs', ex: [] }, { id: 'r2', name: 'Morning stretch', ex: [] }))
+      expect(day.strength.sets).toBe(3)
+      expect(day.mobility).toMatchObject({ min: 2, sets: 0 })
+    })
   })
 
   it('writes short durations', () => {
