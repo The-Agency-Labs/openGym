@@ -56,7 +56,7 @@ export default function WeekCard({ S, start, label }) {
               const any = sets + min > 0
               return <span key={day.iso} className={'wk-cell' + (any ? '' : ' rest') + (day.iso > today ? ' future' : '')}>
                 {lane === 'strength'
-                  ? <BodyMap className="bm-mini" load={load} thresholds={DAY_THRESHOLDS} body={S.body} />
+                  ? <BodyMap className="bm-mini" load={load} thresholds={DAY_THRESHOLDS} body={S.body} aria-hidden="true" />
                   : <span className="wk-bar"><i style={any ? { height: `${Math.max(12, min / (most || 1) * 100)}%` } : undefined} /></span>}
                 <span className="wk-n">{lane === 'strength' ? sets || '' : shortDur(min) || (sets ? `${sets}×` : '')}</span>
               </span>
