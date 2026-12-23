@@ -33,8 +33,7 @@ describe('WeekCard', () => {
     expect(cells('cardio')).toEqual(['20m', '', '', '', '', '', ''])
     expect(cells('mobility')).toEqual(['', '10m', '', '', '', '', ''])
     const heads = [...host.querySelectorAll('.wk-lane-h')].map(x => x.textContent.replace(/\u00a0/g, ' '))
-    expect(heads[0]).toMatch(/^Strength1 set · .*Chest/)
-    expect(heads.slice(1)).toEqual(['Cardio20 min · Walk 2 km', 'Mobility10 min'])
+    expect(heads).toEqual(['Strength1 set', 'Cardio20 min · Walk 2 km', 'Mobility10 min'])
     expect(host.textContent).toContain('2 sessions')
   })
 

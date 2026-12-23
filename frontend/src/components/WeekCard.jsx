@@ -14,11 +14,11 @@ import './WeekCard.css'
 const LANE = { strength: ['Strength', 'dumbbell'], cardio: ['Cardio', 'figureRun'], mobility: ['Mobility', 'stretch'] }
 
 // What a lane holds, of a day or of the week, in the unit it is measured in.
-function amounts(lane, { load, sets, min, km }, unit) {
-  const count = sets ? tn('{0} set', '{0} sets', sets) : null
-  if (lane === 'strength') return [count, ...rankOf(load).worked.slice(0, 3).map(m => t(MUSCLE_NAME[m]))].filter(Boolean)
-  return [min && fmtDur(min * 60e3), ...Object.entries(km).map(([kind, v]) => `${t(KIND_LABEL[kind])} ${fmtDist(v, unit)}`), count].filter(Boolean)
-}
+const amounts = ({ sets, min, km }, unit) => [min && fmtDur(min * 60e3),
+  ...Object.entries(km).map(([kind, v]) => `${t(KIND_LABEL[kind])} ${fmtDist(v, unit)}`),
+  sets && tn('{0} set', '{0} sets', sets)].filter(Boolean)
+// The muscles in words, for a screen reader only: the body map shows them.
+const muscles = ({ load }) => rankOf(load).worked.slice(0, 3).map(m => t(MUSCLE_NAME[m]))
 
 // Fork only (FORK.md, "Week card on Home"). The week the strip above shows, in three lanes over the
 // same seven days: strength as a body map and its sets, cardio and mobility as bars of minutes. A
@@ -33,7 +33,7 @@ export default function WeekCard({ S, start, label }) {
     ? [tn('{0} session', '{0} sessions', sessions), ms >= 60000 ? fmtDur(ms) : null].filter(Boolean).join(' · ')
     : t('Nothing logged yet')
   const name = day => [t(DAYN[day.dow]), day.day, ...(day.sessions
-    ? LANES.map(lane => [lane, amounts(lane, day.lanes[lane], unit)]).filter(([, a]) => a.length).map(([lane, a]) => `${t(LANE[lane][0])}: ${a.join(', ')}`)
+    ? LANES.map(lane => [lane, [...amounts(day.lanes[lane], unit), ...muscles(day.lanes[lane])]]).filter(([, a]) => a.length).map(([lane, a]) => `${t(LANE[lane][0])}: ${a.join(', ')}`)
     : [t('Rest')])].join(', ')
   const open = day => (day.sessions === 1 && day.workouts.length ? workoutDetailSheet(day.workouts[0]) : dayOverrideSheet(day.iso))
   return <div className="card week-card">
@@ -46,7 +46,7 @@ export default function WeekCard({ S, start, label }) {
       </div>
       {LANES.map(lane => {
         const most = Math.max(...days.map(day => day.lanes[lane].min))
-        const total = amounts(lane, lanes[lane], unit)
+        const total = amounts(lanes[lane], unit)
         return <div className={'wk-lane ' + lane} key={lane}>
           <div className="wk-lane-h"><Icon name={LANE[lane][1]} /><b>{t(LANE[lane][0])}</b>
             <span>{total.map(x => x.replace(/ /g, '\u00a0')).join(' · ') || (lane === 'strength' ? tn('{0} set', '{0} sets', 0) : t('{0} min', 0))}</span></div>

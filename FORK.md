@@ -17,7 +17,7 @@ Files: `.github/workflows/build.yml`.
 
 What: under the plan, the week the strip shows (its arrows move both), as three lanes over the same
 seven days: Strength (a body map and the day's sets), Cardio and Mobility (a bar and its minutes).
-Each lane has its own week total: sets and the most worked muscles; minutes and distance per kind;
+Each lane has its own week total: sets; minutes and distance per kind;
 minutes. Tapping a day opens its workout, or the day sheet when it holds more than one thing or
 nothing. The header gives the week's sessions and time. A profile that never logged anything has no
 card. Sits outside Home's arranged cards, so upstream's layout list (`lib/page-layout.js`) and its
