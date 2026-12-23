@@ -279,7 +279,7 @@ export default function Home() {
         (components/StreakRule.jsx). */}
     {on('motivation') && S.streakRuleAsk === true && !S.streakRule && <StreakRuleWelcome />}
 
-    {/* Fork only: the strip's week as a calendar, a body map per day (components/WeekCard.jsx).
+    {/* Fork only: the strip's week in lanes: strength, cardio, mobility (components/WeekCard.jsx).
         Outside the arranged cards so upstream's layout list stays as it is. */}
     <WeekCard S={S} start={isoOf(wkStart)} label={wkLabel} />
 

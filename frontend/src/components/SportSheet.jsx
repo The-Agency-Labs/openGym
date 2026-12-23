@@ -105,7 +105,7 @@ function SportDetail({ id, close }) {
     </div>
     <div className="sport-credit">
       Counts lightly: an hour is worth about {Math.round(top * 10) / 10} sets for its main muscles, and never more than three
-      in one session. Less than focused training, but it shows on your week and in recovery.
+      in one session. Less than focused training, but your week shows it and recovery counts it.
     </div>
     <div className="small muted" style={{ marginBottom: 2 }}>Your {sp.name.toLowerCase()}</div>
     {stats.sessions ? <>

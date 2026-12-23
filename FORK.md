@@ -13,16 +13,26 @@ upstream's releases. `ios.yml` stays in the tree because an upstream test reads 
 (`gh workflow disable ios.yml`), so it never runs here.
 Files: `.github/workflows/build.yml`.
 
-## Week card on Home (2026-11-11, redrawn 2026-12-03)
+## Week card on Home (2026-11-11, redrawn 2026-12-23)
 
-What: under the plan, the week the strip shows (its arrows move both), left to right like a calendar.
-Each day has a small front and back body map of the muscles it worked, from its workouts and its
-activities, on one scale for the whole week (effective sets per muscle: a light day reads lighter),
-and how long it took. A day off is a faint figure. Tapping a day opens its workout, or the day sheet
-when it holds more than one thing or nothing. The header gives the week's sessions, time and sets.
-A profile that never logged anything has no card. Sits outside Home's arranged cards, so upstream's
-layout list (`lib/page-layout.js`) and its tests stay untouched.
-Why: see the whole week at a glance, lifts and sports together, as a consistency check.
+What: under the plan, the week the strip shows (its arrows move both), as three lanes over the same
+seven days: Strength (a body map and the day's sets), Cardio and Mobility (a bar and its minutes).
+Each lane has its own week total: sets and the most worked muscles; minutes and distance per kind;
+minutes. Tapping a day opens its workout, or the day sheet when it holds more than one thing or
+nothing. The header gives the week's sessions and time. A profile that never logged anything has no
+card. Sits outside Home's arranged cards, so upstream's layout list (`lib/page-layout.js`) and its
+tests stay untouched.
+The lanes use upstream's own kinds (`laneOf`, `laneOfSport` in `lib/week-calendar.ts`):
+- An exercise is what `exerciseType` (`lib/health-connect.js`) says from the catalogue: yoga,
+  stretching and mobility are Mobility; cardio and plyometrics are Cardio; the rest is Strength. An
+  exercise of your own has no category, so one named stretch, mobility or yoga is Mobility.
+- An activity is Mobility for yoga, Strength for climbing (its minutes and muscle credit, never
+  sets), and Cardio for every other sport.
+- A recovery session of upstream's kind Mobility is Mobility. A sauna or an easy walk is in no lane.
+A workout with several kinds is split by its exercises, so nothing counts twice. Its clock is a
+lane's time only when the whole workout is that lane; otherwise only time measured in the sets
+counts, and untimed ones are shown as sets.
+Why: see what the week was made of at a glance; one merged map and one total hid it (owner).
 Files: `frontend/src/lib/week-calendar.ts` (pure, tested), `frontend/src/components/WeekCard.jsx`,
 `WeekCard.css` (and tests), `frontend/src/views/Home.jsx` (one import, one line).
 
@@ -55,7 +65,8 @@ Nothing new is stored: the named sport is the activity's `title` (upstream keeps
 Muscle credit is cautious on purpose (owner: "a lot less than focused training, but I'd still like to
 credit it"): an hour earns a sport's main muscles 0.6 to 2.6 effective sets, at most 60% of upstream's
 recovery estimate for the kind, and never more than 3 per muscle in one session. The week card shades
-by it. Upstream's recovery model is unchanged.
+by it for climbing only; other sports are minutes in its Cardio lane. Upstream's recovery model is
+unchanged.
 Art: our own SVG pictograms (one pose-driven figure plus the sport's gear), nothing from the
 licensed exercise media.
 Files: `frontend/src/lib/sports.ts` (catalogue, credit, stats), `frontend/src/components/SportArt.jsx`,
