@@ -19,9 +19,9 @@ What: under the plan, the week the strip shows (its arrows move both), as three 
 seven days: Strength (a body map and the day's sets), Cardio and Mobility (a bar and its minutes).
 Each lane has its own week total: sets; minutes and distance per kind;
 minutes. Tapping a day opens its workout, or the day sheet when it holds more than one thing or
-nothing. The header gives the week's sessions and time. A profile that never logged anything has no
-card. Sits outside Home's arranged cards, so upstream's layout list (`lib/page-layout.js`) and its
-tests stay untouched.
+nothing; holding the card selects none of its words (2026-12-28). The header gives the week's
+sessions and time. A profile that never logged anything has no card. Sits outside Home's arranged
+cards, so upstream's layout list (`lib/page-layout.js`) and its tests stay untouched.
 The lanes use upstream's own kinds (`laneOf`, `laneOfSport` in `lib/week-calendar.ts`):
 - An exercise is what `exerciseType` (`lib/health-connect.js`) says from the catalogue: yoga,
   stretching and mobility are Mobility; cardio and plyometrics are Cardio; the rest is Strength. An
