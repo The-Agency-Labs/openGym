@@ -304,6 +304,7 @@ export const getRoutine = {
           // The exercise's own rest (issue #10). Absent means it inherits the global rest
           // timer; a superset rests once, taking the longest its members ask for.
           rest_sec: cfg.restSec > 0 ? cfg.restSec : undefined,
+          rest_off: !(cfg.restSec > 0) && cfg.restOff === true ? true : undefined,
           // Hold each rep (lib/rep-hold.ts): seconds every rep is held, rep exercises only.
           hold_sec: mode === 'reps' && cleanRepHold(cfg.repHold) ? cleanRepHold(cfg.repHold) : undefined,
           warmups: warmupsOf(S, cfg, mode),
