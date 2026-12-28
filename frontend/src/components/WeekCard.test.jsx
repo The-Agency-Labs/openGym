@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
@@ -50,6 +52,14 @@ describe('WeekCard', () => {
     expect(workoutDetailSheet).toHaveBeenCalledWith(w)
     act(() => buttons()[1].click())
     expect(dayOverrideSheet).toHaveBeenCalledWith('2026-12-01')
+  })
+
+  // The day buttons are unselectable already, but the words under them are not buttons: on an iPhone a
+  // held finger can select those and raise the copy menu over the card.
+  it('selects nothing and raises no menu when the card is held', () => {
+    const css = readFileSync(resolve(import.meta.dirname, 'WeekCard.css'), 'utf8')
+    const rule = css.match(/\.week-card\{([^}]*)\}/)?.[1].split(';')
+    expect(rule).toEqual(expect.arrayContaining(['-webkit-user-select:none', 'user-select:none', '-webkit-touch-callout:none']))
   })
 
   it('draws nothing for a profile that never logged anything', () => {

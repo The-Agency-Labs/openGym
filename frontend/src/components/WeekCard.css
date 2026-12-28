@@ -1,4 +1,6 @@
 /* Fork only (FORK.md, "Week card on Home"): the week as three lanes over the same seven days. */
+/* A held finger presses a day; it never selects the words under the buttons or raises the copy menu. */
+.week-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wk-cal{position:relative;margin-top:10px}
 .wk-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .wk-date,.wk-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
