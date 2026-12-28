@@ -41,6 +41,8 @@ export interface PlanSlot extends RoutineSlot {
   inc?: number
   bands?: string[]
   restSec?: number
+  /** "No timer" on the exercise sheet: no rest timer after this exercise. */
+  restOff?: boolean
   /** Hold each rep, seconds (lib/rep-hold.ts). */
   repHold?: number
   min?: number
@@ -98,6 +100,7 @@ export interface RoutineExerciseInput {
   bands?: unknown
   weight?: unknown
   rest_sec?: unknown
+  rest_off?: unknown
   hold_sec?: unknown
   minutes?: unknown
   speed?: unknown
@@ -303,6 +306,14 @@ function slotOf(S: RoutineProfile, ex: RoutineExerciseInput | null | undefined, 
   }
   const rest = check('rest_sec', ex?.rest_sec, 0, ROUTINE_LIMITS.maxRestSec)
   if (rest != null) { if (rest > 0) slot.restSec = Math.round(rest); else delete slot.restSec }
+  // "No timer", the exercise sheet's choice beside a rest of its own: one or the other, never both.
+  if (ex?.rest_off === true) {
+    if (rest != null && rest > 0) problems.push({ field: `${at}.rest_off`, problem: 'give rest_sec or rest_off, not both' })
+    else { slot.restOff = true; delete slot.restSec }
+  } else if ((ex?.rest_off != null || rest != null) && slot.restOff != null) {
+    // Said as false, not left out: the server puts back a key a planner's write is missing (api/sync-stamps.js).
+    slot.restOff = false
+  }
   // Hold each rep (lib/rep-hold.ts), the exercise sheet's stepper: seconds, 0 takes it away.
   const hold = check('hold_sec', ex?.hold_sec, 0, REP_HOLD_MAX)
   if (hold != null) {

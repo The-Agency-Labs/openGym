@@ -74,3 +74,15 @@ Files: `frontend/src/lib/sports.ts` (catalogue, credit, stats), `frontend/src/co
 About link, preset, row picture), `views/Library.jsx` (one button), `components/StartSheets.jsx`
 (the Sport section), `sheets.jsx` (the picker's search row).
 Note: the new words are plain English, not in the locale packs.
+
+## "No timer" over MCP (2026-12-27)
+
+What: `create_routine` and `update_routine` take `rest_off` on each exercise. true is the app's own
+"No timer" (`restOff`, and its `restSec` goes); false takes it away again, back to the global timer;
+omitted keeps what the exercise had; true with a `rest_sec` above 0 is refused. `get_routine` shows it.
+Why: the coach plans stretches, which need no rest, and could only set seconds or the global timer.
+Taking it away stores `restOff: false` rather than dropping the key: the api puts back a key that a
+planner's write leaves out (`keepKeys` in `api/sync-stamps.js`).
+Files: `frontend/src/lib/routine-write.ts` (the rule), `mcp/src/routine-tools.js`, `mcp/src/tools.js`,
+`mcp/src/i18n.js`, `mcp/README.md`; tests in `mcp/test/rest-off.test.js`.
+Note: it reaches an assistant only where the running mcp image is built from this fork.
